@@ -3,7 +3,7 @@ main = "index.js"
 compatibility_date = "2024-09-23"
 
 [vars]
-ORIGIN_DIIZINKAN = "https://sso.donat.id,https://akademi.donat.id,https://niaga.donat.id"
+ORIGIN_DIIZINKAN = "https://sso.cenil.id,https://akademi.cenil.id,https://niaga.cenil.id"
 
 [[d1_databases]]
 binding       = "DB"

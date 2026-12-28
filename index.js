@@ -404,6 +404,13 @@ const pesanList = async (request, env, u) => {
     urut: "m.id DESC",
   });
 };
+/** Daftar penerima: admin/operator melihat semua akun aktif; pengguna biasa hanya pengelola dan profil publik. */
+const pesanPenerima = async (request, env, u) =>
+  daftar(request, env, {
+    dari: "pengguna", kolom: "id, nama, peran, terima_pesan", urut: "nama",
+    where: "status = 'Aktif' AND id <> ?" + (u.peran === "pengguna" ? " AND terima_pesan = 'Ya' AND (peran <> 'pengguna' OR profil = 'Publik')" : ""),
+    params: [u.id],
+  });
 const pesanKirim = async (request, env, u) => {
   const d = saring(await isiJson(request), { penerima_id: idAngka, penerima_slug: PROFIL.slug, nama: teks(150), isi: teks(5000) }, ["nama", "isi"]);
   const ke = await env.DB.prepare(
@@ -513,7 +520,7 @@ const GABUNG = "JOIN aplikasi a ON a.id = t.aplikasi_id LEFT JOIN pengguna p ON 
 
 const aksesList = async (request, env, u) => {
   return daftar(request, env, {
-    dari: `akses t ${GABUNG}`, kolom: "t.*, p.nama AS pengguna, a.nama AS aplikasi",
+    dari: `akses t ${GABUNG}`, kolom: "t.*, p.nama AS pengguna, a.nama AS aplikasi, a.kode, a.pengguna_id AS pemilik_id",
     ...(await cakupan(env, u, "t")), urut: "t.id DESC",
   });
 };
@@ -550,7 +557,7 @@ const aksesHapus = async (request, env, u, { id }) => {
 const logList = async (request, env, u) => {
   return daftar(request, env, {
     dari: "log t LEFT JOIN aplikasi a ON a.id = t.aplikasi_id LEFT JOIN pengguna p ON p.id = t.pengguna_id",
-    kolom: "t.*, p.nama AS pengguna, a.nama AS aplikasi",
+    kolom: "t.*, p.nama AS pengguna, a.nama AS aplikasi, a.kode, a.pengguna_id AS pemilik_id",
     ...(await cakupan(env, u, "t")), urut: "t.id DESC",
   });
 };
@@ -578,6 +585,7 @@ const PRIVAT = [
   ["PUT",    "/profil",            profilUbah],
   ["GET",    "/portal",            portal],
   ["GET",    "/pesan",             pesanList],
+  ["GET",    "/pesan/penerima",    pesanPenerima],
   ["POST",   "/pesan",             pesanKirim],
   ["PUT",    "/pesan/:id/dibaca",  pesanDibaca],
   ["GET",    "/log",               logList],
