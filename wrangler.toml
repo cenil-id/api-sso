@@ -1,0 +1,11 @@
+name = "sso-api"
+main = "index.js"
+compatibility_date = "2024-09-23"
+
+[vars]
+ORIGIN_DIIZINKAN = "https://sso.donat.id,https://akademi.donat.id,https://niaga.donat.id"
+
+[[d1_databases]]
+binding       = "DB"
+database_name = "sso"
+database_id   = "cc70e8d7-e75b-4165-bc6f-5894dfd30582"
