@@ -221,7 +221,14 @@ async function jalankan(req, env, dbNama, bagian) {
   if (!METODE[act].includes(req.method)) gagal(405, "Metode tidak diizinkan");
 
   const user = await bacaToken(req, env.JWT_SECRET);
-  if (!user) gagal(401, "Unauthorized");
+  if (!user) {
+  const p = punya(app.tabel, tb) && app.tabel[tb].publik;
+  if (!p || act !== "table") gagal(401, "Unauthorized");
+  const kolom = ["id", ...p.kolom];
+  const { results } = await d1.prepare(`SELECT ${kolom.map(q)} FROM ${q(tb)} WHERE ${p.saring || "1"} ORDER BY id LIMIT ${MAKS_BARIS}`).all();
+  return { tipe: skema[dbNama][tb].filter((t) => kolom.includes(t.id)), data: results };
+}
+   
   const saya = await siapa(sso, d1, user.sub, dbNama), peran = saya.peran;
   if (!punya(app.tabel, tb)) gagal(404, "Tabel tidak ada");
   const def = app.tabel[tb];
