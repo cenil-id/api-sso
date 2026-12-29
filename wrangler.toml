@@ -1,11 +1,20 @@
-name = "sso-api"
+name = "cf-api"
 main = "index.js"
 compatibility_date = "2024-09-23"
-
-[vars]
-ORIGIN_DIIZINKAN = "https://sso.cenil.id,https://akademi.cenil.id,https://niaga.cenil.id"
+# Rahasia (minimal 32 karakter):  npx wrangler secret put JWT_SECRET
+# Isi database_id dari hasil:     npx wrangler d1 create <nama>
 
 [[d1_databases]]
-binding       = "DB"
+binding = "DB_SSO"
 database_name = "sso"
-database_id   = "cc70e8d7-e75b-4165-bc6f-5894dfd30582"
+database_id = "ISI_ID_SSO"
+
+[[d1_databases]]
+binding = "DB_AKADEMI"
+database_name = "akademi"
+database_id = "ISI_ID_AKADEMI"
+
+[[d1_databases]]
+binding = "DB_NIAGA"
+database_name = "niaga"
+database_id = "ISI_ID_NIAGA"

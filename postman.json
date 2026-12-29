@@ -1,0 +1,1281 @@
+{
+ "info": {
+  "name": "DonatJS API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://localhost:8787"
+  },
+  {
+   "key": "email",
+   "value": "admin@contoh.id"
+  },
+  {
+   "key": "password",
+   "value": ""
+  },
+  {
+   "key": "token",
+   "value": ""
+  },
+  {
+   "key": "id_sso",
+   "value": ""
+  },
+  {
+   "key": "id_akademi",
+   "value": ""
+  },
+  {
+   "key": "id_niaga",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Login",
+   "request": {
+    "method": "POST",
+    "url": "{{base}}/sso/auth/login",
+    "auth": {
+     "type": "noauth"
+    },
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"data\": {\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n  }\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "const j = pm.response.json(); if (j.status) pm.collectionVariables.set(\"token\", j.data[0].token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "sso",
+   "item": [
+    {
+     "name": "pengguna: create",
+     "request": {
+      "method": "POST",
+      "url": "{{base}}/sso/pengguna/create",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"data\": {\n    \"email\": \"uji@contoh.id\",\n    \"nama\": \"Uji\",\n    \"password\": \"password-uji-123\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "const j = pm.response.json(); if (j.status) pm.collectionVariables.set(\"id_sso\", j.data[0].id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "pengguna: read",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/sso/pengguna/read/{{id_sso}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "pengguna: update",
+     "request": {
+      "method": "POST",
+      "url": "{{base}}/sso/pengguna/update/{{id_sso}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"data\": {\n    \"nama\": \"Uji Ubah\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "pengguna: delete",
+     "request": {
+      "method": "POST",
+      "url": "{{base}}/sso/pengguna/delete/{{id_sso}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"data\": {}\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "pengguna: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/sso/pengguna/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "aplikasi: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/sso/aplikasi/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "akses: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/sso/akses/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "log: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/sso/log/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "pesan: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/sso/pesan/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "delegasi: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/sso/delegasi/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "akademi",
+   "item": [
+    {
+     "name": "kursus: create",
+     "request": {
+      "method": "POST",
+      "url": "{{base}}/akademi/kursus/create",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"data\": {\n    \"kode\": \"K1\",\n    \"nama\": \"Kursus Uji\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "const j = pm.response.json(); if (j.status) pm.collectionVariables.set(\"id_akademi\", j.data[0].id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "kursus: read",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/akademi/kursus/read/{{id_akademi}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "kursus: update",
+     "request": {
+      "method": "POST",
+      "url": "{{base}}/akademi/kursus/update/{{id_akademi}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"data\": {\n    \"nama\": \"Kursus Ubah\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "kursus: delete",
+     "request": {
+      "method": "POST",
+      "url": "{{base}}/akademi/kursus/delete/{{id_akademi}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"data\": {}\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "pengguna: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/akademi/pengguna/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "kursus: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/akademi/kursus/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "materi: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/akademi/materi/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "soal: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/akademi/soal/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "peserta: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/akademi/peserta/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "sertifikat: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/akademi/sertifikat/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "pesan: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/akademi/pesan/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "delegasi: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/akademi/delegasi/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "unduhan: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/akademi/unduhan/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "niaga",
+   "item": [
+    {
+     "name": "kategori: create",
+     "request": {
+      "method": "POST",
+      "url": "{{base}}/niaga/kategori/create",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"data\": {\n    \"kode\": \"K1\",\n    \"nama\": \"Kategori Uji\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "const j = pm.response.json(); if (j.status) pm.collectionVariables.set(\"id_niaga\", j.data[0].id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "kategori: read",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/kategori/read/{{id_niaga}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "kategori: update",
+     "request": {
+      "method": "POST",
+      "url": "{{base}}/niaga/kategori/update/{{id_niaga}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"data\": {\n    \"nama\": \"Kategori Ubah\"\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "kategori: delete",
+     "request": {
+      "method": "POST",
+      "url": "{{base}}/niaga/kategori/delete/{{id_niaga}}",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"data\": {}\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     }
+    },
+    {
+     "name": "pengguna: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/pengguna/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "jenis_diskon: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/jenis_diskon/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "kontak: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/kontak/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "kategori: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/kategori/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "produk: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/produk/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "produk_detail: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/produk_detail/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "gudang: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/gudang/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "toko: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/toko/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "armada: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/armada/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "akun: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/akun/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "stok_gudang: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/stok_gudang/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "stok_toko: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/stok_toko/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "penjualan: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/penjualan/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "penjualan_item: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/penjualan_item/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "pembayaran: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/pembayaran/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "diskon_jual: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/diskon_jual/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "kasir: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/kasir/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "kasir_item: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/kasir_item/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "pembelian: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/pembelian/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "pembelian_item: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/pembelian_item/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "pelunasan: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/pelunasan/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "diskon_beli: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/diskon_beli/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "pengiriman: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/pengiriman/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "pengiriman_item: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/pengiriman_item/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "penerimaan: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/penerimaan/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "penerimaan_item: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/penerimaan_item/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "retur: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/retur/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "retur_item: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/retur_item/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "mutasi: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/mutasi/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "mutasi_item: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/mutasi_item/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "jurnal: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/jurnal/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "jurnal_item: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/jurnal_item/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "unduhan: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/unduhan/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    },
+    {
+     "name": "pesan: table",
+     "request": {
+      "method": "GET",
+      "url": "{{base}}/niaga/pesan/table",
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{token}}"
+        }
+       ]
+      },
+      "header": []
+     }
+    }
+   ]
+  }
+ ]
+}
