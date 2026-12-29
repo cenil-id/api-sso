@@ -14,7 +14,7 @@ const pesanku = ["pengirim_id", "penerima_id"];
 export default {
   // sso: peran = kolom peran di sso.pengguna. operator mengelola tabel sesuai delegasi.
   sso: {
-    binding: "DB_SSO", asal: [],
+    binding: "DB_SSO", asal: ["https://sso.cenil.id"],
     tabel: {
       pengguna: { akses: { admin: A, operator: "r", pengguna: "r" }, milik: { operator: ["id"], pengguna: ["id"] }, delegasi: "Pengguna", password: true },
       aplikasi: { akses: { admin: A, operator: "r", pengguna: "r" }, delegasi: "Aplikasi" },
@@ -25,7 +25,7 @@ export default {
     }
   },
   akademi: {
-    binding: "DB_AKADEMI", asal: ["https://akademi.contoh.id"],
+    binding: "DB_AKADEMI", asal: ["https://akademi.cenil.id"],
     tabel: {
       pengguna: { akses: { admin: A, dosen: "r", mahasiswa: "r" }, milik: { mahasiswa: ["id"] } },
       kursus: ajar, materi: ajar,
@@ -38,7 +38,7 @@ export default {
     }
   },
   niaga: {
-    binding: "DB_NIAGA", asal: ["https://niaga.contoh.id"],
+    binding: "DB_NIAGA", asal: ["https://niaga.cenil.id"],
     tabel: {
       pengguna: { akses: { admin: A, petugas: "r", pelanggan: "r" }, milik: { pelanggan: ["id"] } },
       jenis_diskon: master, kontak: transaksi, kategori: katalog, produk: katalog, produk_detail: master,

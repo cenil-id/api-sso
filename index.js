@@ -1,5 +1,5 @@
 /* DonatJS API — satu mesin, banyak database D1, login terpusat di database "sso".
-   Rute: /<db>/<tb>/<act>/<param> ; login: POST /sso/auth/login
+   Rute: /<db>/<tb>/<act>/<param> ; masuk: POST /sso/auth/{login,saya,otorisasi,tukar,sandi}
    Kekhasan aplikasi ada di config.js dan skema.js. */
 import config from "./config.js";
 import skema from "./skema.js";
@@ -7,7 +7,7 @@ import skema from "./skema.js";
 const METODE = { table: ["GET", "POST"], read: ["GET", "POST"], create: ["POST"], update: ["POST"], delete: ["POST"] };
 const HAK = { table: "r", read: "r", create: "c", update: "u", delete: "d" };
 const MAKS_BARIS = 5000, MAKS_HAPUS = 90, MAKS_BODY = 100000, ITERASI = 100000;
-const KUNCI_DETIK = 900, MAKS_AKUN = 5, MAKS_IP = 100;
+const KUNCI_DETIK = 900, MAKS_AKUN = 5, MAKS_IP = 100, KODE_DETIK = 60;
 const enc = new TextEncoder();
 
 class Galat extends Error { constructor(kode, msg) { super(msg); this.kode = kode; } }
@@ -20,17 +20,23 @@ const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/
 const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 const kunci = (r) => crypto.subtle.importKey("raw", enc.encode(r), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 
-async function buatToken(sub, rahasia, detik = 28800) {
-  const isi = `${b64(enc.encode('{"alg":"HS256","typ":"JWT"}'))}.${b64(enc.encode(JSON.stringify({ sub, exp: Math.floor(Date.now() / 1000) + detik })))}`;
+async function buatToken(sub, rahasia, detik = 28800, lain) {
+  const isi = `${b64(enc.encode('{"alg":"HS256","typ":"JWT"}'))}.${b64(enc.encode(JSON.stringify({ sub, exp: Math.floor(Date.now() / 1000) + detik, ...lain })))}`;
   return `${isi}.${b64(await crypto.subtle.sign("HMAC", await kunci(rahasia), enc.encode(isi)))}`;
 }
-async function bacaToken(req, rahasia) {
+async function uraiToken(teks, rahasia) {
   try {
-    const [h, b, t] = (req.headers.get("Authorization") || "").replace(/^Bearer /, "").split(".");
+    const [h, b, t] = String(teks || "").split(".");
     if (!(await crypto.subtle.verify("HMAC", await kunci(rahasia), unb64(t), enc.encode(`${h}.${b}`)))) return null;
     const isi = JSON.parse(new TextDecoder().decode(unb64(b)));
     return isi.exp > Date.now() / 1000 ? isi : null;
   } catch { return null; }
+}
+const bacaToken = (req, rahasia) => uraiToken((req.headers.get("Authorization") || "").replace(/^Bearer /, ""), rahasia);
+async function buatSandi(v) {
+  if (typeof v !== "string" || v.length < 8) gagal(400, "password minimal 8 karakter");
+  const garam = crypto.getRandomValues(new Uint8Array(16));
+  return `${b64(garam)}.${await hashSandi(v, garam)}`;
 }
 async function hashSandi(sandi, garam) {
   const dasar = await crypto.subtle.importKey("raw", enc.encode(sandi), "PBKDF2", false, ["deriveBits"]);
@@ -55,6 +61,10 @@ async function hitung(sso, k, maks) {
   if (r.jumlah > maks) gagal(429, "Terlalu banyak percobaan. Coba lagi nanti.");
 }
 
+const catat = (sso, uid, kode, ok) => sso.prepare(
+  `INSERT INTO log (pengguna_id, aplikasi_id, tgl, jam, hasil) VALUES (?, (SELECT id FROM aplikasi WHERE kode = ?),
+   date('now', '+7 hours'), strftime('%H:%M', 'now', '+7 hours'), ?)`).bind(uid, kode, ok ? "Berhasil" : "Ditolak").run();
+
 async function login(req, env, sso) {
   const { data: o } = await bacaBody(req);
   if (typeof o?.email !== "string" || typeof o?.password !== "string") gagal(400, "email dan password wajib");
@@ -63,9 +73,7 @@ async function login(req, env, sso) {
   await hitung(sso, `akun:${ip}:${email}`, MAKS_AKUN);
   const u = await sso.prepare("SELECT id, password FROM pengguna WHERE lower(email) = ? AND status = 'Aktif'").bind(email).first();
   const cocok = (await cocokSandi(o.password, u?.password)) && !!u;
-  if (u) await sso.prepare(
-    `INSERT INTO log (pengguna_id, aplikasi_id, tgl, jam, hasil) VALUES (?, (SELECT id FROM aplikasi WHERE kode = 'sso'),
-     date('now', '+7 hours'), strftime('%H:%M', 'now', '+7 hours'), ?)`).bind(u.id, cocok ? "Berhasil" : "Ditolak").run();
+  if (u) await catat(sso, u.id, "sso", cocok);
   if (!cocok) gagal(401, "Email atau password salah");
   await sso.prepare("DELETE FROM percobaan WHERE kunci = ?").bind(`akun:${ip}:${email}`).run();
   return { data: [{ token: await buatToken(u.id, env.JWT_SECRET) }] };
@@ -106,6 +114,56 @@ async function jagaOperator(sso, tb, act, id, isi) {
   }
 }
 
+/* ---------- masuk ke aplikasi klien: kode sekali pakai, hanya untuk asal yang terdaftar di config.js ---------- */
+const izinDi = (env, sso, uid, nama) => siapa(sso, env[config[nama].binding], uid, nama);
+const klienSah = (nama) => (typeof nama === "string" && nama !== "sso" && punya(config, nama) && config[nama].asal[0] ? nama : gagal(400, "Aplikasi tidak terdaftar"));
+
+async function wajib(req, env) {
+  return (await bacaToken(req, env.JWT_SECRET)) || gagal(401, "Unauthorized");
+}
+
+const rute = {
+  login,
+  // profil akun yang login; klien = aplikasi yang sedang dibuka (izinnya ikut diperiksa)
+  async saya(req, env, sso) {
+    const { sub } = await wajib(req, env), { data: o } = await bacaBody(req);
+    const nama = o?.klien && o.klien !== "sso" ? klienSah(o.klien) : "sso";
+    const { peran } = await izinDi(env, sso, sub, nama);
+    const u = await sso.prepare("SELECT id, email, nama FROM pengguna WHERE id = ?").bind(sub).first();
+    return { data: [{ ...u, peran }] };
+  },
+  async otorisasi(req, env, sso) {
+    const { sub } = await wajib(req, env), { data: o } = await bacaBody(req);
+    const klien = klienSah(o?.klien);
+    if (!/^[a-f0-9]{32}$/.test(o.state)) gagal(400, "state tidak sah");
+    try { await izinDi(env, sso, sub, klien); } catch (e) { if (e.kode === 403) await catat(sso, sub, klien, false); throw e; }
+    await catat(sso, sub, klien, true);
+    const kode = await buatToken(sub, env.JWT_SECRET + ":kode", KODE_DETIK, { k: klien, j: b64(crypto.getRandomValues(new Uint8Array(16))) });
+    return { data: [{ redirect: `${config[klien].asal[0]}/?auth/sso/1#sso=${kode}&state=${o.state}` }] };
+  },
+  async tukar(req, env, sso) {
+    const { data: o } = await bacaBody(req);
+    const klien = klienSah(o?.klien), asal = req.headers.get("Origin");
+    if (asal && !config[klien].asal.includes(asal)) gagal(403, "Asal tidak diizinkan");
+    const isi = await uraiToken(o.kode, env.JWT_SECRET + ":kode");
+    if (!isi || isi.k !== klien) gagal(401, "Kode tidak sah atau kedaluwarsa");
+    await sso.prepare("DELETE FROM percobaan WHERE sampai < ?").bind(Math.floor(Date.now() / 1000)).run();
+    const baru = await sso.prepare("INSERT OR IGNORE INTO percobaan (kunci, jumlah, sampai) VALUES (?, 1, ?)").bind("kode:" + isi.j, isi.exp).run();
+    if (!baru.meta.changes) gagal(401, "Kode sudah dipakai");
+    await izinDi(env, sso, isi.sub, klien);
+    return { data: [{ token: await buatToken(isi.sub, env.JWT_SECRET) }] };
+  },
+  // ganti sandi sendiri
+  async sandi(req, env, sso) {
+    const { sub } = await wajib(req, env), { data: o } = await bacaBody(req);
+    await hitung(sso, "sandi:" + sub, MAKS_AKUN);
+    const u = await sso.prepare("SELECT password FROM pengguna WHERE id = ? AND status = 'Aktif'").bind(sub).first();
+    if (!u || typeof o?.lama !== "string" || !(await cocokSandi(o.lama, u.password))) gagal(400, "Sandi lama salah");
+    await sso.prepare("UPDATE pengguna SET password = ? WHERE id = ?").bind(await buatSandi(o.baru), sub).run();
+    return { data: [] };
+  },
+};
+
 /* ---------- validasi ---------- */
 async function bacaBody(req) {
   if (req.method !== "POST") return {};
@@ -120,9 +178,7 @@ async function periksa(masuk, tipe, baru, pakaiPassword) {
   for (const [k, v] of Object.entries(masuk)) {
     if (k === "id") continue;
     if (k === "password" && pakaiPassword) {
-      if (typeof v !== "string" || v.length < 8) gagal(400, "password minimal 8 karakter");
-      const garam = crypto.getRandomValues(new Uint8Array(16));
-      hasil.password = `${b64(garam)}.${await hashSandi(v, garam)}`; continue;
+      hasil.password = await buatSandi(v); continue;
     }
     const t = tipe.find((x) => x.id === k);
     if (!t) gagal(400, `Kolom tidak dikenal: ${k}`);
@@ -157,9 +213,9 @@ async function jalankan(req, env, dbNama, bagian) {
   if (!env.JWT_SECRET || env.JWT_SECRET.length < 32 || !sso || !d1) gagal(500, "Server belum dikonfigurasi");
 
   if (tb === "auth") {
-    if (dbNama !== "sso" || act !== "login" || param !== undefined) gagal(404, "Login hanya di /sso/auth/login");
+    if (dbNama !== "sso" || !punya(rute, act) || param !== undefined) gagal(404, "Login hanya di /sso/auth/login");
     if (req.method !== "POST") gagal(405, "Metode tidak diizinkan");
-    return login(req, env, sso);
+    return rute[act](req, env, sso);
   }
   if (!punya(METODE, act)) gagal(404, "Aksi tidak dikenal");
   if (!METODE[act].includes(req.method)) gagal(405, "Metode tidak diizinkan");

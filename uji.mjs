@@ -71,4 +71,25 @@ await uji("kolom asing", 400, "/akademi/kursus/create", { nama: "x", "a\"b": 1 }
 await uji("login di niaga", 404, "/niaga/auth/login", { email: "a", password: "b" });
 for (let i = 0; i < 5; i++) await panggil("/sso/auth/login", { email: "admin@contoh.id", password: "salah" });
 await uji("login dibatasi", 429, "/sso/auth/login", { email: "admin@contoh.id", password: "salah" });
+// alur SSO: otorisasi di portal, tukar di aplikasi klien
+const kirim = async (path, data, token, asal) => {
+  const r = await api.fetch(new Request("http://x" + path, { method: "POST", headers: { ...(token && { Authorization: "Bearer " + token }), ...(asal && { Origin: asal }) }, body: JSON.stringify({ data }) }), env);
+  return { kode: r.status, ...(await r.json()) };
+};
+const cek = (label, mau, r) => { if (r.kode !== mau) { gagal++; console.log("GAGAL", label, r.kode, r.msg); } else console.log("OK   ", label, r.kode); return r; };
+env.DB_SSO.s.exec("DELETE FROM percobaan");
+const state = "a".repeat(32), asalN = "https://niaga.cenil.id";
+const red = cek("otorisasi", 200, await kirim("/sso/auth/otorisasi", { klien: "niaga", state }, A)).data[0].redirect;
+const kode = /#sso=([^&]+)&state=/.exec(red)[1];
+cek("kode bukan token", 401, await panggil("/niaga/produk/table", null, kode));
+cek("tukar asal lain", 403, await kirim("/sso/auth/tukar", { klien: "niaga", kode }, null, "https://akademi.cenil.id"));
+cek("tukar aplikasi lain", 401, await kirim("/sso/auth/tukar", { klien: "akademi", kode }));
+const T = cek("tukar", 200, await kirim("/sso/auth/tukar", { klien: "niaga", kode }, null, asalN)).data[0].token;
+cek("kode sekali pakai", 401, await kirim("/sso/auth/tukar", { klien: "niaga", kode }, null, asalN));
+cek("saya", 200, await kirim("/sso/auth/saya", { klien: "niaga" }, T));
+cek("otorisasi tanpa akses", 403, await kirim("/sso/auth/otorisasi", { klien: "niaga", state }, O));
+cek("klien tak dikenal", 400, await kirim("/sso/auth/otorisasi", { klien: "sso", state }, A));
+cek("sandi lama salah", 400, await kirim("/sso/auth/sandi", { lama: "x", baru: "sandi-baru-9" }, O));
+cek("ganti sandi", 200, await kirim("/sso/auth/sandi", { lama: "sandi-op-12", baru: "sandi-op-99" }, O));
+cek("login sandi baru", 200, await kirim("/sso/auth/login", { email: "op@contoh.id", password: "sandi-op-99" }));
 console.log(gagal ? `${gagal} GAGAL` : "SEMUA LOLOS");

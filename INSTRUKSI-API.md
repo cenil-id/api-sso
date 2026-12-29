@@ -29,6 +29,17 @@ Rute `/<db>/<tb>/<act>/<param>`, semua JSON.
 | `update` | POST | id | `{"data":{}}` |
 | `delete` | POST | id atau id,id | |
 
+Rute masuk lain (hanya `sso`, semua POST, body `{"data":{}}`):
+
+| Rute | Token | data | Hasil |
+| --- | --- | --- | --- |
+| `/sso/auth/saya` | ya | `{klien?}` | `{id,email,nama,peran}`; izin ke `klien` ikut diperiksa |
+| `/sso/auth/otorisasi` | ya | `{klien,state}` | `{redirect}` berisi kode 60 detik |
+| `/sso/auth/tukar` | tidak | `{klien,kode}` | `{token}`; kode sekali pakai, asal harus milik klien |
+| `/sso/auth/sandi` | ya | `{lama,baru}` | ganti sandi sendiri |
+
+`klien` = nama database. Alamat kembali = `asal` pertama klien di `config.js`.
+
 Respons: `{status, tb, tipe, data, msg}` dengan kode HTTP yang sesuai. Token: `Authorization: Bearer <token>`.
 
 ## 4. SSO dan hak akses
@@ -52,12 +63,17 @@ Ubah `data/` atau `config.js`, jalankan `node alat/gen.mjs`, `node alat/postman.
 - Mahasiswa dan pelanggan baru bisa membaca. Daftar kursus, ujian, penilaian otomatis, dan pemesanan belum ada.
 - Mahasiswa melihat kursus dan materi berstatus Draf.
 - Dosen bisa mengubah semua kursus, bukan hanya miliknya.
-- Belum ada daftar mandiri, ganti password sendiri, atau reset password.
+- Belum ada daftar mandiri atau reset password.
+- Selain admin (dan operator berdelegasi di `sso`): profil sendiri tidak bisa diubah, pesan tidak bisa dikirim atau ditandai dibaca.
+- Belum ada profil publik dan halaman publik (katalog, verifikasi sertifikat) tanpa login.
+- Pelanggan belum bisa membaca penjualan miliknya.
+- Delegasi hanya berlaku di `sso`, belum di `akademi`.
+- Token klien berlaku juga untuk database lain yang boleh diakses akun itu.
 - Token berlaku 8 jam; ganti password tidak mencabutnya (menonaktifkan akun atau akses mencabut).
 - `jenis_diskon` menulis `keterangan` yang juga ditambah `_T`; generator membuang gandanya. Perbaiki di `niaga.data.js`.
 - Data contoh `akademi` belum dimasukkan ke database.
 - Pengajuan akses oleh pengguna (status `Diajukan`) belum ada.
-- Halaman login SSO di peramban dan sambungan `d.service` kit: tahap berikutnya.
+- Frontend: `app-sso`, `app-niaga`, `app-akademi` tersambung lewat `api.js` yang sama persis; alamat API di `appApi` pada `config.js`.
 
 ## 8. Pasang
 ```bash
