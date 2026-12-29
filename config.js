@@ -27,14 +27,18 @@ export default {
   akademi: {
     binding: "DB_AKADEMI", asal: ["https://akademi.cenil.id"],
     tabel: {
-      pengguna: { akses: { admin: A, dosen: "r", mahasiswa: "r" }, milik: { mahasiswa: ["id"] } },
-      kursus: ajar, materi: ajar,
+
+       pengguna: { akses: { admin: A, dosen: "r", mahasiswa: "r" }, milik: { mahasiswa: ["id"] },
+  publik: { kolom: ["nama"], saring: "id IN (SELECT pengguna_id FROM kursus WHERE status = 'Terbit')" } },
+kursus: { ...ajar, publik: { kolom: ["kode", "nama", "slug", "pengguna_id", "deskripsi", "periode", "status"], saring: "status = 'Terbit'" } },
+materi: { ...ajar, publik: { kolom: ["kursus_id", "nama", "urut"], saring: "kursus_id IN (SELECT id FROM kursus WHERE status = 'Terbit')" } },
+unduhan: { akses: { admin: A, dosen: "r", mahasiswa: "r" }, publik: { kolom: ["nama", "jenis", "berkas", "keterangan"] } },
+   
       soal: { ...ajar, sembunyi: { mahasiswa: ["kunci"] } },
       peserta: { akses: { admin: A, dosen: "cru", mahasiswa: "r" }, milik: { mahasiswa: ["pengguna_id"] } },
       sertifikat: { akses: { admin: A, dosen: "r", mahasiswa: "r" }, milik: { mahasiswa: ["pengguna_id"] } },
       pesan: { akses: { admin: A, dosen: "r", mahasiswa: "r" }, milik: { dosen: pesanku, mahasiswa: pesanku } },
-      delegasi: { akses: { admin: A, dosen: "r" }, milik: { dosen: ["pengguna_id"] } },
-      unduhan: { akses: { admin: A, dosen: "r", mahasiswa: "r" } }
+      delegasi: { akses: { admin: A, dosen: "r" }, milik: { dosen: ["pengguna_id"] } }
     }
   },
   niaga: {
